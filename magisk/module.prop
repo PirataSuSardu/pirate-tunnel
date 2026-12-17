@@ -1,0 +1,7 @@
+id=piratetunnel
+name=PirateTunnel
+version=v1.6.0
+versionCode=160
+author=PirateTunnel contributors
+description=HTTP + SOCKS5 proxy with a web control panel (port 21443), monitoring, alerts and phone care. Runs at boot.
+updateJson=https://github.com/PirataSuSardu/pirate-tunnel/releases/latest/download/update.json

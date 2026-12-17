@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1512">
+<title>PirateTunnel</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#070b10;--card:#0d141c;--card2:#121c27;--line:#1e2c3a;--tx:#e6eef6;--mut:#8a9bb0;--acc:#1fb6ff;--acc2:#1590d0;--warn:#f5b544;--bad:#ef6461;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:rgba(7,11,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:1100px;margin:auto}
+.logo{width:34px;height:34px;object-fit:contain}.biglogo{display:block;width:150px;margin:0 auto 10px}
+.top h1{font-size:16px;margin:0;flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.ok{background:var(--acc);box-shadow:0 0 8px var(--acc)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;max-width:1100px;margin:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;background:none;border:0;color:var(--mut);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button.on{background:var(--card2);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:16px;padding-bottom:60px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:26px;font-weight:700;margin-top:2px}
+.stat .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.stat .s{color:var(--mut);font-size:13px}
+.v.ok{color:var(--acc)}.v.warn{color:var(--warn)}.v.bad{color:var(--bad)}
+.sec{margin-top:18px}
+.sec>h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sec>h2 .sp{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--acc2)}
+a.btn{text-decoration:none;display:inline-block;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#031018;font-weight:650}
+.btn.dan{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;font-weight:600}
+.tw{overflow-x:auto}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--line)}
+.pill.ok{color:var(--acc);border-color:#1d4f73}.pill.bad{color:var(--bad);border-color:#5e2a29}.pill.warn{color:var(--warn)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+.url{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin:4px 0;word-break:break-all}
+.url code{flex:1}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 11px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc2)}
+.chk{display:flex;align-items:center;gap:9px;margin:10px 0;color:var(--tx);font-size:14px}
+.chk input{width:auto}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(460px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 6px}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login .card{width:min(360px,100%)}
+.chart{width:100%;height:120px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;display:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv div:nth-child(odd){color:var(--mut)}
+.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev .t{color:var(--mut);font-size:12px;white-space:nowrap;min-width:70px}
+.hide{display:none!important}
+.health{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:var(--r);margin-bottom:12px;border:1px solid}
+.health.ok{background:#0c2233;border-color:#1d4f73}.health.warn{background:#2b2412;border-color:#6b5420}.health.bad{background:#2d1514;border-color:#6a2b29}
+.health .ic{font-size:22px;line-height:1}.health b{display:block;font-size:15px}.health ul{margin:4px 0 0;padding-left:18px}.health .upd{font-size:12px;color:var(--mut);margin-top:3px}
+.speed{text-align:center;padding:22px 16px}
+.speed .big{font-size:64px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.speed .unit{color:var(--mut);margin-top:4px}
+.speed .phase{margin:10px 0 14px;font-weight:600;min-height:1.4em}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin:0 auto 18px;max-width:420px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .3s}
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.res3>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+.res3 .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.res3 .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.mrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mrow .d{font-size:13px;color:var(--mut);margin-top:2px}.mrow input[type=number]{width:70px;padding:7px}.mrow select{width:auto;padding:7px}
+.sw{position:relative;width:46px;height:26px;flex:0 0 auto}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#cfd8d3;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--acc2)}.sw input:checked+span:before{transform:translateX(20px);background:#fff}
+.btn.huge{padding:14px 28px;font-size:16px;border-radius:14px}
+body.noroot .needroot{display:none!important}body:not(.noroot) .rootnote{display:none}
+/* ---------- PirateTunnel theme: dark instrument panel, chrome + one cyan accent ---------- */
+:root{--bg:#05080c;--card:#0b1118;--card2:#111a24;--line:#1a2633;--line2:#243445;--tx:#e8eef5;--mut:#8796a8;--chrome:#c3ceda;--acc:#1fb6ff;--acc2:#1491d6;--accd:rgba(31,182,255,.14);--warn:#f5b544;--bad:#ff5d5d;--r:10px}
+html,body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 120% 60% at 50% -20%,rgba(31,182,255,.07),transparent 60%) fixed,var(--bg)}
+::selection{background:var(--acc);color:#02121c}
+header{background:rgba(5,8,12,.9);border-bottom:0}
+header:after{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(31,182,255,.55) 30%,rgba(195,206,218,.35) 70%,transparent)}
+.top{padding:10px 16px}
+.logo{width:38px;height:38px;filter:drop-shadow(0 0 6px rgba(31,182,255,.25))}
+.top h1{font-size:17px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,#fff 10%,#9fb0c2 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dot.ok{box-shadow:0 0 0 3px var(--accd),0 0 10px var(--acc)}
+nav{gap:2px;padding:0 10px}
+nav button{border-radius:0;padding:10px 14px 11px;font-size:14px;font-weight:550;letter-spacing:.01em;transition:color .15s,box-shadow .15s}
+nav button:hover{color:var(--tx)}
+nav button.on{background:none;color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}
+main{padding:18px 14px 70px}
+.card{background:linear-gradient(180deg,#0d141c,#0a1017);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 24px -16px rgba(0,0,0,.8);padding:16px}
+.card h3{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.14em;color:var(--chrome);font-weight:700;margin-bottom:12px}
+.card h3:before{content:"";width:3px;height:12px;border-radius:2px;background:var(--acc);box-shadow:0 0 8px rgba(31,182,255,.6)}
+.grid{gap:10px}
+.stat{position:relative;overflow:hidden}
+.stat:has(.v.ok){box-shadow:inset 3px 0 0 var(--acc),inset 0 1px 0 rgba(255,255,255,.035)}
+.stat:has(.v.warn){box-shadow:inset 3px 0 0 var(--warn),inset 0 1px 0 rgba(255,255,255,.035)}
+.stat:has(.v.bad){box-shadow:inset 3px 0 0 var(--bad),inset 0 1px 0 rgba(255,255,255,.035)}
+.stat .l{font-size:11px;letter-spacing:.12em;font-weight:650}
+.stat .v{font-size:27px;font-weight:750;letter-spacing:-.01em}
+.sec{margin-top:22px}
+.sec>h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--chrome)}
+.btn{border-radius:8px;border-color:var(--line2);background:#0e1620;font-weight:550;transition:border-color .15s,background .15s,transform .05s;min-height:40px}
+.btn:hover{border-color:var(--acc);background:#101c28}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:linear-gradient(180deg,#3cc3ff,#1597de);border-color:#2fb5f5;color:#02121c;font-weight:750;box-shadow:0 0 0 1px rgba(31,182,255,.25),0 6px 18px -8px rgba(31,182,255,.7)}
+.btn.pri:hover{background:linear-gradient(180deg,#5ccfff,#1ba5ee)}
+.btn.dan{background:transparent;border-color:#5a2a2c;color:#ff7a7a}
+.btn.dan:hover{border-color:var(--bad);background:rgba(255,93,93,.08)}
+.btn.sm{min-height:32px;border-radius:7px}
+.btn.huge{border-radius:10px;letter-spacing:.02em}
+input,select,textarea{background:#060a0f;border-color:var(--line2);border-radius:8px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accd)}
+label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.chk,label.chk{text-transform:none;letter-spacing:0;font-weight:450;font-size:14px}
+.pill{border-radius:6px;font-weight:600;letter-spacing:.02em}
+.pill.ok{background:rgba(31,182,255,.1);border-color:rgba(31,182,255,.35)}
+.url{background:#060a0f;border-color:var(--line2);border-radius:8px}
+td,th{border-bottom-color:var(--line)}
+tr:hover td{background:rgba(255,255,255,.015)}
+.health{border-radius:var(--r);border-width:1px}
+.health.ok{background:linear-gradient(90deg,rgba(31,182,255,.12),rgba(31,182,255,.03));border-color:rgba(31,182,255,.35)}
+.health.warn{background:linear-gradient(90deg,rgba(245,181,68,.14),rgba(245,181,68,.03));border-color:rgba(245,181,68,.4)}
+.health.bad{background:linear-gradient(90deg,rgba(255,93,93,.16),rgba(255,93,93,.03));border-color:rgba(255,93,93,.45)}
+.speed .big{background:linear-gradient(180deg,#fff 20%,#8fa2b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{background:#060a0f;border:1px solid var(--line)}
+.bar i{background:linear-gradient(90deg,var(--acc2),var(--acc));box-shadow:0 0 12px rgba(31,182,255,.6)}
+.res3>div{background:#060a0f;border-color:var(--line);border-radius:8px}
+.sw span{background:#1c2836}
+.sw span:before{background:#9fb0c2}
+.sw input:checked+span{background:var(--acc2);box-shadow:0 0 10px rgba(31,182,255,.45)}
+.sw input:checked+span:before{background:#fff}
+.mrow{border-bottom-color:var(--line)}
+dialog{border-radius:12px;border-color:var(--line2);box-shadow:0 30px 80px -20px #000}
+dialog::backdrop{background:rgba(2,4,7,.75);backdrop-filter:blur(3px)}
+.toast{border-radius:8px;border-color:rgba(31,182,255,.4);box-shadow:0 10px 30px -10px #000}
+.ev{border-bottom-color:var(--line)}
+#login{background:radial-gradient(ellipse 80% 50% at 50% 20%,rgba(31,182,255,.12),transparent 70%)}
+#login .card{width:min(380px,100%);padding:26px 22px;border-color:var(--line2)}
+.biglogo{width:min(230px,70%);margin:-6px auto 14px;filter:drop-shadow(0 10px 30px rgba(31,182,255,.25))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="login" class="hide">
+  <form class="card" id="lf">
+    <img src="/logo.png" class="biglogo" alt="PirateTunnel">
+    <label>Username</label><input id="lu" autocomplete="username" required>
+    <label>Password</label><input id="lp" type="password" autocomplete="current-password" required>
+    <div class="err" id="le"></div>
+    <button class="btn pri" style="width:100%;margin-top:8px">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="top"><img src="/logo.png" class="logo" alt=""><h1>PirateTunnel</h1><span class="dot" id="hdot"></span><span class="small mut" id="hstat"></span>
+  <button class="btn sm" onclick="logout()">Sign out</button></div>
+  <nav id="nav">
+    <button data-t="dash" class="on">Dashboard</button><button data-t="speed">Speed test</button><button data-t="proxies">Proxies</button>
+    <button data-t="users">Users</button><button data-t="maint">Maintenance</button><button data-t="frida">Frida</button><button data-t="alerts">Alerts</button><button data-t="settings">Settings</button>
+  </nav>
+</header>
+<main>
+<!-- DASHBOARD -->
+<section id="t-dash">
+  <div id="health"></div>
+  <div class="grid" id="tiles"></div>
+  <div class="sec"><h2>Controls</h2>
+    <div class="row">
+      <button class="btn" onclick="act('restart_proxies','Restart all proxies? Active connections will drop.')">Restart proxies</button>
+      <button class="btn needroot" onclick="act('reconnect_wifi','Reconnect Wi-Fi? The panel is unreachable for ~10 seconds.')">Reconnect Wi-Fi</button>
+      <button class="btn" onclick="act('refresh_ip')">Refresh public IP</button>
+      <button class="btn dan needroot" onclick="act('reboot','Reboot the phone? It will be offline for about 1-2 minutes.')">Reboot phone</button>
+    </div>
+  </div>
+  <div class="sec"><h2>Last 24 hours</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <div class="card"><h3>Temperature °C</h3><svg class="chart" id="ch-temp"></svg>
+        <div class="legend"><span><i style="background:#1fb6ff"></i>Battery</span><span><i style="background:#f5b544"></i>CPU</span></div></div>
+      <div class="card"><h3>Traffic</h3><svg class="chart" id="ch-net"></svg>
+        <div class="legend"><span><i style="background:#1fb6ff"></i>Download</span><span><i style="background:#c3ceda"></i>Upload</span></div></div>
+    </div>
+  </div>
+  <div class="sec"><h2>Battery health <span id="bh-rate"></span></h2><div class="card">
+  <div id="bh-cap" class="hide"><div class="row" style="justify-content:space-between;margin:0 0 6px"><span class="mut small">Capacity left vs. new</span><b id="bh-pct"></b></div>
+  <div class="bar" style="margin:0;max-width:none"><i id="bh-bar"></i></div><p class="small mut" id="bh-adv" style="margin:8px 0 12px"></p></div>
+  <div class="kv" id="bh-kv"><span class="mut">Loading…</span></div></div></div>
+ <div class="sec"><h2>Device</h2><div class="card"><div class="kv" id="kv"></div></div></div>
+  <div class="sec"><h2>Recent events</h2><div class="card" id="events"></div></div>
+</section>
+
+<!-- SPEED TEST -->
+<section id="t-speed" class="hide">
+  <div class="card speed">
+    <div class="big" id="sp-big">–</div><div class="unit">Mbps</div>
+    <div class="phase" id="sp-phase">Ready</div>
+    <div class="bar"><i id="sp-bar"></i></div>
+    <div class="res3">
+      <div><div class="l">Ping</div><div class="v" id="sp-ping">–</div><div class="small mut" id="sp-jit">ms</div></div>
+      <div><div class="l">↓ Download</div><div class="v" id="sp-down">–</div><div class="small mut">Mbps</div></div>
+      <div><div class="l">↑ Upload</div><div class="v" id="sp-up">–</div><div class="small mut">Mbps</div></div>
+    </div>
+    <button class="btn pri huge" id="sp-start" onclick="startSpeed()">Start speed test</button>
+    <p class="small mut" id="sp-info" style="margin:12px 0 0"></p>
+    <p class="small mut" style="margin:10px auto 0;max-width:520px">Measures the internet line where the phone is, over its Wi-Fi. Takes about 20-30 seconds. On a fast line it can use 1 GB or more, and proxy users may be a bit slower while it runs.</p>
+  </div>
+  <div class="card sec"><h3>Test server</h3>
+    <label class="chk"><input type="radio" name="eng" value="cloudflare" id="e-cf">Cloudflare (with Hetzner/OVH fallback). No setup needed.</label>
+    <label class="chk"><input type="radio" name="eng" value="ookla" id="e-ok">Speedtest.net by Ookla. Picks a nearby server, often your own provider.</label>
+    <div id="e-okbox" class="hide" style="margin-left:28px">
+      <label class="chk small"><input type="checkbox" id="e-acc"><span>I accept Ookla's <a href="https://www.speedtest.net/about/eula" target="_blank" rel="noopener">EULA</a>, <a href="https://www.speedtest.net/about/terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.speedtest.net/about/privacy" target="_blank" rel="noopener">Privacy Policy</a> (personal, non-commercial use). The official CLI is then downloaded to the phone.</span></label>
+    </div>
+    <button class="btn pri sm" id="e-save" onclick="saveEngine()">Save</button> <span class="small mut" id="e-cur"></span><div class="err" id="e-err"></div>
+  </div>
+  <div class="card sec"><h3>Scheduled test</h3>
+    <label class="chk"><input type="checkbox" id="au-sp"><span>Run a speed test automatically (best at night, when the proxy is quiet)</span></label>
+    <div class="f2">
+      <div><label>How often</label><select id="au-spev" onchange="autoVis()"><option value="daily">Every day</option><option value="weekly">Every week</option></select></div>
+      <div id="au-spday-w"><label>Day</label><select id="au-spday"></select></div>
+      <div><label>At (hour)</label><select id="au-sphour"></select></div>
+      <div><label>Alert when download is below (% of usual)</label><input id="au-sppct" type="number" min="0" max="100"></div>
+      <div><label>…or below (Mbit/s, 0 = off)</label><input id="au-spmin" type="number" min="0" step="any"></div>
+    </div>
+    <p class="small mut">"Usual" is the median of the previous tests. If the proxy is busy at that hour, the test waits a bit. Each test can use 1 GB or more on a fast line.</p>
+    <button class="btn pri" onclick="saveAuto()">Save</button><div class="err" id="au-err2"></div>
+  </div>
+  <div class="sec"><h2>History</h2>
+    <div class="card tw"><table><thead><tr><th>When</th><th>↓ Down</th><th>↑ Up</th><th>Ping</th><th>Network</th></tr></thead><tbody id="sp-hist"></tbody></table></div>
+  </div>
+</section>
+
+<!-- PROXIES -->
+<section id="t-proxies" class="hide">
+  <div class="sec" style="margin-top:0"><h2>Proxy listeners<span class="sp"></span><button class="btn pri sm" onclick="editListener()">+ Add listener</button></h2>
+  <div class="card tw"><table><thead><tr><th>Name</th><th>Type</th><th>Port</th><th>Status</th><th>Access</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+  <p class="small mut">Forward each port (TCP) on the router to this phone. Avoid ports 32768–60999: Android uses them for its own outgoing connections.</p></div>
+</section>
+
+<!-- USERS -->
+<section id="t-users" class="hide">
+  <div class="sec" style="margin-top:0"><h2>Proxy users<span class="sp"></span><button class="btn pri sm" onclick="editUser()">+ Add user</button></h2>
+  <div id="ulist"></div></div>
+</section>
+
+<!-- MAINTENANCE -->
+<section id="t-maint" class="hide">
+<div class="card rootnote" style="border-color:var(--warn)"><b>Needs root.</b> <span class="small mut">This phone is not rooted (or the app runs without root), so these features are switched off. The proxy, panel, speed test and alerts work normally.</span></div>
+<div class="needroot">
+  <div class="card" id="m-status"></div>
+  <div class="card sec"><h3>Battery care (24/7)</h3>
+    <div class="mrow"><div><b>Limit charging</b><div class="d">Stop charging at <input type="number" id="m-cstop">% and start again at <input type="number" id="m-cstart">%. A phone that sits at 100% on the charger all day gets warm and the battery can swell.</div></div><label class="sw"><input type="checkbox" id="m-climit"><span></span></label></div>
+    <div class="mrow"><div><b>Pause charging when hot</b><div class="d">Pause at <input type="number" id="m-hat">°C battery, resume at <input type="number" id="m-hres">°C. Charging is the biggest heat source.</div></div><label class="sw"><input type="checkbox" id="m-heat"><span></span></label></div>
+  </div>
+  <div class="card sec"><h3>Automatic cleanup</h3>
+    <div class="mrow"><div><b>Daily cleanup</b><div class="d">Every day at <select id="m-chour"></select>: app caches, system logs, crash reports older than 7 days, panel logs, storage trim. Only data that is safe to remove.</div></div><label class="sw"><input type="checkbox" id="m-clean"><span></span></label></div>
+    <div class="mrow"><div><b>Clean up now</b><div class="d" id="m-lastclean"></div></div><button class="btn sm" id="m-cleannow" onclick="cleanNow()">Run now</button></div>
+  </div>
+  <div class="card sec"><h3>Connection watchdog</h3>
+    <div class="mrow"><div><b>Auto-repair Wi-Fi</b><div class="d">If Wi-Fi or internet is gone for 3 minutes, reconnect Wi-Fi (at most every 10 minutes).</div></div><label class="sw"><input type="checkbox" id="m-wd"><span></span></label></div>
+    <div class="mrow"><div><b>Reboot if that does not help</b><div class="d">After 3 failed reconnects within an hour, reboot the phone.</div></div><label class="sw"><input type="checkbox" id="m-wdreboot"><span></span></label></div>
+  </div>
+  <div class="card sec"><h3>Scheduled reboot</h3>
+    <div class="mrow"><div><b>Weekly reboot</b><div class="d">Every <select id="m-rday"></select> at <select id="m-rhour"></select>. Keeps Android fresh, but active proxy connections drop for about 1-2 minutes.</div></div><label class="sw"><input type="checkbox" id="m-reboot"><span></span></label></div>
+  </div>
+  <div class="card sec"><h3>Power saving and safety</h3>
+    <div class="mrow"><div><b>Block automatic Android updates</b><div class="d">An Android update removes root, and then this panel stops working. Strongly recommended.</div></div><label class="sw"><input type="checkbox" id="m-ota"><span></span></label></div>
+    <div class="mrow"><div><b>Turn off mobile data</b><div class="d">Proxy traffic then never goes over the SIM with a different IP when Wi-Fi drops.</div></div><label class="sw"><input type="checkbox" id="m-data"><span></span></label></div>
+    <div class="mrow"><div><b>Turn off Bluetooth</b><div class="d">Less power and heat.</div></div><label class="sw"><input type="checkbox" id="m-bt"><span></span></label></div>
+    <div class="mrow"><div><b>Turn off NFC</b><div class="d">Less power and heat.</div></div><label class="sw"><input type="checkbox" id="m-nfc"><span></span></label></div>
+    <div class="mrow"><div><b>Turn off location</b><div class="d">Less power and heat.</div></div><label class="sw"><input type="checkbox" id="m-loc"><span></span></label></div>
+    <p class="small mut">Switching one of these off again does not turn the feature back on; do that on the phone itself.</p>
+  </div>
+  <div class="card sec"><h3>Lean mode (less CPU, RAM and heat)</h3>
+    <div class="mrow"><div><b>Eco CPU</b><div class="d">Caps the fastest CPU cores to about 60%. A proxy needs little CPU; this cuts heat and power. Re-applied every minute.</div></div><label class="sw"><input type="checkbox" id="m-eco"><span></span></label></div>
+    <div class="mrow"><div><b>No animations</b><div class="d">Turns off Android's UI animations.</div></div><label class="sw"><input type="checkbox" id="m-anim"><span></span></label></div>
+    <div class="mrow"><div><b>Screen saver settings</b><div class="d">Always-on display off and the screen turns off after 15 seconds.</div></div><label class="sw"><input type="checkbox" id="m-scr"><span></span></label></div>
+    <div class="mrow"><div><b>Close background apps daily</b><div class="d">During the daily cleanup, stop apps that run in the background (they restart when needed).</div></div><label class="sw"><input type="checkbox" id="m-kill"><span></span></label></div>
+  </div>
+  <div class="row sec"><button class="btn pri huge" onclick="saveMaint()">Save maintenance settings</button></div><div class="err" id="m-err"></div>
+  <div class="card sec"><h3>Unneeded apps</h3>
+    <p class="small mut" style="margin-top:0">Disabling stops an app completely (no background activity, no updates running). It is not removed: switch it back on any time.</p>
+    <div id="m-apps" class="small mut">Loading…</div>
+  </div>
+  <div class="card sec"><h3>Resource usage</h3>
+    <div id="m-res" class="small mut">Tap refresh to measure (takes a few seconds).</div>
+    <button class="btn sm" style="margin-top:10px" id="m-resbtn" onclick="loadRes()">Refresh</button>
+  </div>
+</div>
+</section>
+
+<!-- FRIDA -->
+<section id="t-frida" class="hide">
+<div class="card rootnote" style="border-color:var(--warn)"><b>Needs root.</b> <span class="small mut">This phone is not rooted (or the app runs without root), so these features are switched off. The proxy, panel, speed test and alerts work normally.</span></div>
+<div class="needroot">
+  <div class="card">
+    <h3>Remote frida-server</h3>
+    <div id="f-status" class="kv"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" id="f-start" onclick="fridaOp('start')">Start</button>
+      <button class="btn dan" id="f-stop" onclick="fridaOp('stop')">Stop</button>
+      <button class="btn hide" id="f-others" onclick="fridaOp('stop_others')">Stop other frida-server</button>
+    </div>
+    <div class="err" id="f-err"></div>
+  </div>
+  <div class="card sec">
+    <h3>Connect from your PC</h3>
+    <p class="small mut" style="margin-top:0">Always encrypted (TLS) and protected with a token. Forward the port below (TCP) on the router to this phone. Your PC's frida version must match the version above.</p>
+    <div class="mrow"><div><b>1. Download the certificate</b><div class="d">Save it next to where you run frida.</div></div><a class="btn sm" href="/api/frida/cert" download="pixel-frida.crt">Download</a></div>
+    <div style="padding-top:10px"><b>2. Commands</b>
+      <div id="f-cmds"></div>
+    </div>
+  </div>
+  <div class="card sec">
+    <h3>Settings</h3>
+    <div class="f2"><div><label>Port</label><input id="f-port" type="number"></div>
+    <div><label>Auto-stop after (hours, 0 = never)</label><input id="f-auto" type="number" min="0"></div></div>
+    <label class="chk"><input type="checkbox" id="f-boot"><span>Start automatically when the phone boots</span></label>
+    <label class="chk"><input type="checkbox" id="f-newtok"><span>Make a new token (the old one stops working)</span></label>
+    <button class="btn pri" onclick="fridaSave()">Save</button>
+  </div>
+  <div class="card sec">
+    <h3>Install another version</h3>
+    <div class="row"><input id="f-ver" placeholder="e.g. 17.31.1" style="flex:1"><button class="btn" id="f-inst" onclick="fridaInstall()">Download &amp; install</button></div>
+    <p class="small mut">Downloads frida-server for arm64 from the official GitHub releases.</p>
+  </div>
+</div>
+</section>
+
+<!-- ALERTS -->
+<section id="t-alerts" class="hide">
+  <div class="card">
+    <h3>Push notifications (ntfy)</h3>
+    <p class="small mut">Install the free <b>ntfy</b> app on your other phone, subscribe to the topic below and you get a push for every problem. Use a long, hard-to-guess topic name, because anyone who knows it can read the messages.</p>
+    <div class="f2"><div><label>Server</label><input id="a-url"></div><div><label>Topic</label><input id="a-topic" placeholder="e.g. piratetunnel-x7k2m9q4"></div></div>
+    <div class="f2">
+      <div><label>Battery temperature alert at (°C)</label><input id="a-bt" type="number" step="1"></div>
+      <div><label>CPU temperature alert at (°C)</label><input id="a-ct" type="number" step="1"></div>
+      <div><label>Battery low alert at (%)</label><input id="a-bm" type="number" step="1"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="a-unplug">Charger disconnected</label>
+    <label class="chk"><input type="checkbox" id="a-wifi">Wi-Fi lost</label>
+    <label class="chk"><input type="checkbox" id="a-ip">Public IP changed</label>
+    <label class="chk"><input type="checkbox" id="a-perr">Proxy could not start</label>
+    <div class="row" style="margin-top:10px"><button class="btn pri" onclick="saveAlerts()">Save</button><button class="btn" onclick="testAlert()">Send test</button></div>
+    <div class="err" id="a-err"></div>
+  </div>
+  <div class="card sec">
+    <h3>Reports</h3>
+    <p class="small mut" style="margin-top:0">A summary in Telegram (and ntfy): time online, outages, restarts, traffic per user, battery and the last speed test.</p>
+    <div class="f2">
+      <div><label>Send a report</label><select id="au-rep" onchange="autoVis()"><option value="off">Off</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></div>
+      <div id="au-repday-w"><label>Day</label><select id="au-repday"></select></div>
+      <div><label>At (hour)</label><select id="au-rephour"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" onclick="saveAuto()">Save</button><button class="btn" onclick="previewReport()">Preview</button><button class="btn" onclick="sendReport()">Send now</button></div>
+    <pre id="au-prev" class="small hide" style="white-space:pre-wrap;margin:10px 0 0;background:var(--bg);padding:10px;border-radius:8px"></pre>
+  </div>
+  <div class="card sec">
+    <h3>Proxy self-check</h3>
+    <label class="chk"><input type="checkbox" id="au-sc"><span>Test every proxy regularly through itself. If one does not answer (while the internet works), restart it and send an alert.</span></label>
+    <div class="f2"><div><label>Every (minutes)</label><input id="au-scmin" type="number" min="1" max="120"></div></div>
+    <label class="chk"><input type="checkbox" id="au-bat"><span><b>Battery mode:</b> while the charger is disconnected, check at most every 15 minutes, skip scheduled speed tests and refresh the status every 30 s instead of 10 s.</span></label>
+    <button class="btn pri" style="margin-top:10px" onclick="saveAuto()">Save</button>
+    <div class="err" id="au-err"></div>
+  </div>
+  <div class="card sec" id="tg-card">
+    <h3>Telegram</h3>
+    <div id="tg-connected" class="hide">
+      <p style="margin-top:0">✅ Connected to <b id="tg-botname"></b>. Every alert is also sent to Telegram.</p>
+      <label class="chk"><input type="checkbox" id="t-cmd"><span>Answer commands: <code>/status</code>, <code>/battery</code>, <code>/ip</code>, <code>/speedtest</code>, <code>/report</code>, user management <code>/users</code>, <code>/adduser</code>, <code>/set</code>, <code>/deluser</code>, and with a confirm button <code>/restart</code>, <code>/wifi</code>, <code>/reboot</code>. Type <code>/</code> in the chat to see them all.</span></label>
+      <div class="sec"><b>Allowed Telegram users</b>
+        <div class="small mut" style="margin:2px 0 8px">Only these users can use the bot and get alerts. Anyone else gets "not allowed" with their user ID.</div>
+        <div id="tg-users"></div>
+        <div class="row" style="margin-top:8px"><input id="tg-nid" class="mono" style="flex:1;min-width:120px" placeholder="user ID, e.g. 123456789" inputmode="numeric"><input id="tg-nname" style="flex:1;min-width:100px" placeholder="name (optional)"><button class="btn sm" onclick="tgAddUser()">Add</button></div>
+        <div id="tg-pending" class="sec"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" onclick="saveAlerts()">Save</button><button class="btn" onclick="tgTest()">Send test message</button><button class="btn dan" onclick="tgDisconnect()">Disconnect</button></div>
+    </div>
+    <div id="tg-setup">
+      <div class="mrow"><div><b>1. Create a bot</b><div class="d">Open @BotFather, send <code>/newbot</code>, choose a name, and copy the token it gives you.</div></div><a class="btn sm" href="https://t.me/BotFather" target="_blank" rel="noopener">Open @BotFather</a></div>
+      <div class="mrow" style="display:block"><b>2. Paste the token</b>
+        <div class="row" style="margin-top:8px"><input id="t-token" class="mono" style="flex:1" placeholder="123456789:AA..." autocomplete="off"><button class="btn pri" id="tg-conn" onclick="tgConnect()">Connect</button></div></div>
+      <div class="mrow hide" id="tg-step3" style="display:block"><b>3. Tap Start in Telegram</b>
+        <div class="d" style="margin:4px 0 10px">Open your bot and press <b>Start</b>. This page finishes the setup automatically.</div>
+        <a class="btn pri huge" id="tg-link" href="#" target="_blank" rel="noopener">Open bot in Telegram</a>
+        <div class="small mut" id="tg-wait" style="margin-top:10px">Waiting for you to press Start…</div></div>
+    </div>
+    <div class="err" id="t-err"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="t-settings" class="hide">
+  <div class="card" id="upd-card">
+    <h3>Update</h3>
+    <div id="upd-info" class="kv"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="upd-check" onclick="loadUpdate(true)">Check for updates</button>
+      <button class="btn pri hide" id="upd-go" onclick="doUpdate()">Install update</button>
+      <a class="btn pri hide" id="upd-apk" target="_blank" rel="noopener">Download new APK</a>
+    </div>
+    <div id="upd-notes" class="small mut" style="white-space:pre-wrap;margin-top:10px"></div>
+    <div class="err" id="upd-err"></div>
+  </div>
+  <div class="card">
+    <h3>Panel</h3>
+    <div class="f2"><div><label>Panel port (HTTPS)</label><input id="s-port" type="number"></div>
+    <div><label>Extra DNS servers (comma separated)</label><input id="s-dns" placeholder="optional"></div></div>
+    <label class="chk"><input type="checkbox" id="s-awake">Keep CPU awake (recommended: avoids slow proxy responses when the screen is off)</label>
+    <p class="small mut">DNS lookups go through the Wi-Fi router first, then 1.1.1.1 and 8.8.8.8. If you change the panel port, also change the port forward on the router, or you lock yourself out.</p>
+    <button class="btn pri" onclick="saveSettings()">Save</button><div class="err" id="s-err"></div>
+  </div>
+  <div class="card sec">
+    <h3>Admin login</h3>
+    <div class="f2"><div><label>Username</label><input id="ad-user"></div><div><label>New password (min. 8, empty = keep)</label><input id="ad-new" type="password" autocomplete="new-password"></div></div>
+    <label>Current password</label><input id="ad-cur" type="password" autocomplete="current-password">
+    <div style="margin-top:10px"><button class="btn pri" onclick="saveAdmin()">Update login</button></div><div class="err" id="ad-err"></div>
+  </div>
+  <div class="card sec">
+    <h3>Backup &amp; restore</h3>
+    <p class="small mut" style="margin-top:0">One file with all settings: proxies, users and their limits, alerts, Telegram, phone care, Frida, automation and the admin login. Use it to move to another phone or to go back after a mistake.</p>
+    <label>Password for the file (recommended: it contains passwords and tokens)</label>
+    <div class="row"><input id="bk-pw" type="password" style="flex:1" autocomplete="new-password" placeholder="empty = not encrypted"><button class="btn pri" onclick="downloadBackup()">Download backup</button></div>
+    <div class="sec"><b>Restore</b>
+      <div class="small mut" style="margin:2px 0 8px">Replaces ALL current settings with the ones in the file. Monthly data counters and history stay as they are.</div>
+      <input id="rs-file" type="file" accept=".json,application/json" style="width:100%;margin-bottom:8px">
+      <div class="row"><input id="rs-pw" type="password" style="flex:1;min-width:120px" placeholder="password (if encrypted)" autocomplete="off"><button class="btn dan" onclick="restoreBackup()">Restore</button></div>
+    </div>
+    <div class="err" id="bk-err"></div>
+  </div>
+  <p class="small mut" id="ver"></p>
+</section>
+</main>
+</div>
+
+<dialog id="dl"><form method="dialog" id="dlf">
+  <h3 id="dl-title">Listener</h3>
+  <label>Name</label><input id="l-name" required>
+  <div class="f2"><div><label>Type</label><select id="l-type"><option value="http">HTTP</option><option value="socks5">SOCKS5 (socks5h)</option></select></div>
+  <div><label>Port</label><input id="l-port" type="number" min="1" max="65535" required></div></div>
+  <label class="chk"><input type="checkbox" id="l-en">Enabled</label>
+  <label>Allowed users</label><div id="l-users" class="small"></div>
+  <label>Allowed client IPs (one per line, IP or CIDR, empty = any)</label><textarea id="l-ips" rows="3" class="mono"></textarea>
+  <div class="err" id="l-err"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" id="l-save" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="du"><form method="dialog" id="duf">
+  <h3 id="du-title">User</h3>
+  <label>Username</label><input id="u-name" required autocomplete="off">
+  <label>Password <span id="u-pwhint"></span></label>
+  <div class="row"><input id="u-pw" style="flex:1" autocomplete="off"><button type="button" class="btn sm" onclick="$('#u-pw').value=rndPw()">Generate</button></div>
+  <label>Note</label><input id="u-note" placeholder="optional, e.g. office server">
+  <label class="chk"><input type="checkbox" id="u-en">Enabled</label>
+  <div class="sec" style="margin-top:12px"><b>Limits</b> <span class="small mut">empty or 0 = no limit</span></div>
+  <div class="f2">
+    <div><label>Data per month (GB)</label><input id="u-quota" type="number" min="0" step="any" placeholder="unlimited"></div>
+    <div><label>Max speed (Mbit/s)</label><input id="u-mbps" type="number" min="0" step="any" placeholder="unlimited"></div>
+    <div><label>Max connections at once</label><input id="u-conns" type="number" min="0" step="1" placeholder="unlimited"></div>
+    <div><label>Expires on</label><input id="u-exp" type="date"></div>
+  </div>
+  <p class="small mut" style="margin:4px 0 0">Data is counted up + down per calendar month and resets on the 1st. The speed cap is per direction and shared by all connections of this user. After the expiry date the user can no longer connect.</p>
+  <div class="err" id="u-err"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok">Save</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let CFG=null, ST=null, editL=null, editU=null, timer=null;
+
+async function api(path,opt={}){
+  opt.headers=Object.assign({'X-PP':'1'},opt.headers||{});
+  if(opt.body&&typeof opt.body!=='string'){opt.body=JSON.stringify(opt.body);opt.headers['Content-Type']='application/json'}
+  const r=await fetch(path,opt);
+  let j={}; try{j=await r.json()}catch(e){}
+  if(r.status===401&&path!=='/api/login'){showLogin();throw new Error('not logged in')}
+  if(!r.ok)throw new Error(j.error||r.statusText);
+  return j;
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bytes(n){if(!n)return'0 B';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(n<10&&i?1:0)+' '+u[i]}
+function rate(n){return bytes(n)+'/s'}
+function dur(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`}
+function ago(t){if(!t)return'never';const s=Date.now()/1000-t;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'}
+function rndPw(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(14);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('')}
+
+function showLogin(){$('#app').classList.add('hide');$('#login').classList.remove('hide');clearInterval(timer)}
+async function showApp(){$('#login').classList.add('hide');$('#app').classList.remove('hide');await loadCfg();await loadSpeed();await refresh();clearInterval(timer);timer=setInterval(refresh,5000)}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
+  try{await api('/api/login',{method:'POST',body:{username:$('#lu').value,password:$('#lp').value}});$('#lp').value='';showApp()}catch(x){$('#le').textContent=x.message}}
+async function logout(){await api('/api/logout',{method:'POST'}).catch(()=>{});showLogin()}
+
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+b.dataset.t));
+  if(b.dataset.t==='dash')drawCharts();if(b.dataset.t==='speed')loadSpeed();if(b.dataset.t==='maint'){loadMaint();loadApps()}if(b.dataset.t==='frida')loadFrida();if(b.dataset.t==='settings')loadUpdate(false);if(b.dataset.t==='alerts'&&CFG.alerts.telegram_chat)loadTGUsers()}
+
+async function loadCfg(fill=true){CFG=await api('/api/config');CFG.users=CFG.users||[];CFG.listeners=(CFG.listeners||[]).map(l=>Object.assign(l,{users:l.users||[],allow_ips:l.allow_ips||[]}));refresh._cfg=Date.now();renderListeners();renderUsers();if(fill)fillForms()}
+
+async function refresh(){
+  try{ST=await api('/api/status')}catch(e){$('#hdot').className='dot bad';$('#hstat').textContent='offline';return}
+  document.body.classList.toggle('noroot',ST.root===false);
+  const s=ST.sample;
+  const anyErr=ST.listeners.some(l=>l.error), ok=s.wifi_up&&!anyErr;
+  $('#hdot').className='dot '+(ok?'ok':anyErr?'bad':'warn');
+  $('#hstat').textContent=s.public_ip||'';
+  renderHealth(s);
+  const tcls=(v,w,b)=>v>=b?'bad':v>=w?'warn':'ok';
+  const T=[
+    ['Battery temp',s.batt_temp.toFixed(1)+'°',tcls(s.batt_temp,40,45),s.batt_health||''],
+    s.cpu_temp?['CPU temp',s.cpu_temp.toFixed(1)+'°',tcls(s.cpu_temp,70,85),'skin '+s.skin_temp.toFixed(1)+'°']:['CPU temp','—','','needs root'],
+    ['Battery',s.batt_level+'%',!s.plugged?'warn':s.batt_level<=20?'bad':'ok',s.plugged?('⚡ '+s.plugged+' · '+(s.batt_status||'')):'🔋 no charger connected'],
+    ['Wi-Fi',s.wifi_up?(s.rssi+' dBm'):'offline',!s.wifi_up?'bad':s.rssi<-75?'warn':'ok',s.wifi_up?esc(s.ssid)+' · '+s.link_mbps+' Mbps':''],
+    ['Public IP',s.public_ip||'?','', 'LAN '+(s.local_ip||'-')],
+    ['Connections',s.active_conns,'',ST.listeners.filter(l=>l.running).length+' listeners up'],
+    ['Traffic now','↓ '+rate(s.rate_down),'','↑ '+rate(s.rate_up)],
+    ['Total traffic',bytes(s.total_down+s.total_up),'','since panel start'],
+    ['Last speed test',LASTSP?('↓ '+Math.round(LASTSP.down_mbps)+' Mbps'):'not run','',LASTSP?('↑ '+Math.round(LASTSP.up_mbps)+' Mbps · '+ago(LASTSP.time)):'<a href="#" onclick="$(\'[data-t=speed]\').click();return false">run one</a>'],
+  ];
+  $('#tiles').innerHTML=T.map(([l,v,c,sub])=>`<div class="card stat"><div class="l">${l}</div><div class="v ${c}" style="${String(v).length>10?'font-size:19px':''}">${esc(v)}</div><div class="s">${sub}</div></div>`).join('');
+  const mem=s.mem_total_mb?Math.round(100-100*s.mem_avail_mb/s.mem_total_mb):0;
+  $('#kv').innerHTML=[['Phone uptime',dur(s.uptime_sec)],['Panel uptime',dur(s.panel_up_sec)],['Memory used',mem+'% of '+(s.mem_total_mb/1024).toFixed(1)+' GB'],['Load',s.load1.toFixed(2)],
+    ['Gateway',s.gateway||'-'],['Wi-Fi band',s.freq_mhz?(s.freq_mhz>5900?'6 GHz':s.freq_mhz>4900?'5 GHz':'2.4 GHz'):'-'],['DNS',(s.dns||[]).map(d=>d.replace(/:53$/,'')).join(', ')]]
+    .map(([k,v])=>`<div>${k}</div><div>${esc(v)}</div>`).join('');
+  $('#events').innerHTML=(ST.alerts||[]).slice(0,15).map(a=>`<div class="ev"><span class="t">${ago(a.time)}</span><span class="pill ${a.level==='warn'?'bad':a.level==='ok'?'ok':''}">${esc(a.title)}</span><span>${esc(a.body)}</span></div>`).join('')||'<span class="mut">No events</span>';
+  $('#ver').textContent='PirateTunnel v'+ST.version;
+  if(Date.now()-(refresh._cfg||0)>15000&&!document.querySelector('dialog[open]')){try{await loadCfg(false)}catch(e){}}
+  renderListeners();renderUsers();
+  if(!$('#t-dash').classList.contains('hide')&&(!refresh._c||Date.now()-refresh._c>60000)){refresh._c=Date.now();drawCharts();loadBattery()}
+}
+
+async function loadBattery(){
+  let b; try{b=await api('/api/battery')}catch(e){return}
+  const rc={Excellent:'ok',Good:'ok',Worn:'warn','Replace soon':'bad',Problem:'bad'}[b.rating]||'';
+  $('#bh-rate').innerHTML=b.rating?`<span class="pill ${rc}" style="vertical-align:middle;margin-left:6px">${esc(b.rating)}</span>`:'';
+  const pct=b.capacity_pct||b.vendor_pct||0;
+  $('#bh-cap').classList.toggle('hide',!pct);
+  if(pct){$('#bh-pct').textContent=Math.round(pct)+'%';$('#bh-bar').style.width=Math.min(100,pct)+'%';
+    $('#bh-bar').style.background=pct>=80?'':pct>=70?'var(--warn)':'var(--bad)';$('#bh-adv').textContent=b.advice||''}
+  const date=t=>t?new Date(t*1000).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
+  const rows=[
+    ['Status',(b.status||'-')+(b.plugged?' · ⚡ '+b.plugged+(b.charger_v?' '+b.charger_v.toFixed(1)+' V':''):' · no charger')],
+    ['Health',b.health||'-'],
+    b.full_mah&&b.design_mah?['Full charge holds',b.full_mah+' mAh of '+b.design_mah+' mAh new']:null,
+    b.vendor_pct?['Health index (phone)',b.vendor_pct+'%']:null,
+    b.cycles?['Charge cycles',b.cycles+(b.cycles_30d?' · '+b.cycles_30d+' in the last 30 days':'')]:null,
+    b.age_days?['In use since',date(b.first_use||b.made)+' ('+b.age_days+' days)']:null,
+    b.made?['Manufactured',date(b.made)]:null,
+    ['Temperature',b.temp_c.toFixed(1)+'°C'],
+    b.voltage_v?['Voltage',b.voltage_v.toFixed(2)+' V']:null,
+    b.current_ma?['Current',(b.current_ma>0?'+':'')+b.current_ma+' mA'+(b.power_w?' ('+Math.abs(b.power_w).toFixed(2)+' W)':'')]:null,
+    b.charge_mah?['Charge left',b.charge_mah+' mAh']:null,
+    b.runtime_h?['On battery','about '+Math.round(b.runtime_h)+' h at this drain']:null,
+    b.resistance_mohm?['Internal resistance',b.resistance_mohm+' mΩ']:null,
+    b.technology?['Type',b.technology]:null,
+  ].filter(Boolean);
+  $('#bh-kv').innerHTML=rows.map(([k,v])=>`<div>${k}</div><div>${esc(String(v))}</div>`).join('');
+}
+
+async function drawCharts(){
+  let h; try{h=await api('/api/history')||[]}catch(e){return}
+  line('#ch-temp',h,[['bt','#1fb6ff'],['ct','#f5b544']],v=>v.toFixed(0)+'°');
+  line('#ch-net',h,[['dn','#1fb6ff'],['up','#c3ceda']],rate);
+}
+function line(sel,h,series,fmt){
+  const svg=$(sel),W=svg.clientWidth||300,H=120,P=4;
+  if(h.length<2){svg.innerHTML=`<text x="8" y="60" fill="#8fa39a" font-size="12">Collecting data (1 point per minute)…</text>`;return}
+  let mx=-Infinity,mn=Infinity;series.forEach(([k])=>h.forEach(p=>{mx=Math.max(mx,p[k]);mn=Math.min(mn,p[k])}));
+  if(sel==='#ch-net')mn=0; if(mx===mn)mx=mn+1;
+  const x=i=>P+i*(W-2*P)/(h.length-1),y=v=>H-P-(v-mn)*(H-2*P-14)/(mx-mn);
+  let out=`<text x="${W-4}" y="12" text-anchor="end" fill="#8fa39a" font-size="11">max ${fmt(mx)}</text>`;
+  series.forEach(([k,c])=>{out+=`<polyline fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" points="${h.map((p,i)=>x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(' ')}"/>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out;
+}
+
+function renderHealth(s){
+  const iss=[],warn=[];
+  if(!s.wifi_up)iss.push('Wi-Fi is disconnected. Proxy traffic may go over mobile data.');
+  (ST.listeners||[]).filter(l=>l.error).forEach(l=>{const c=(CFG&&CFG.listeners.find(x=>x.id===l.id))||{};iss.push(`Proxy "${esc(c.name||l.id)}" could not start: ${esc(l.error)}`)});
+  if(s.batt_temp>=45)iss.push(`Battery is hot: ${s.batt_temp.toFixed(1)}°C`);else if(s.batt_temp>=40)warn.push(`Battery is warm: ${s.batt_temp.toFixed(1)}°C`);
+  if(s.cpu_temp>=85)iss.push(`CPU is hot: ${s.cpu_temp.toFixed(1)}°C`);else if(s.cpu_temp>=75)warn.push(`CPU is warm: ${s.cpu_temp.toFixed(1)}°C`);
+  if(!s.plugged)(s.batt_level<=30?iss:warn).push(`Charger not connected (battery ${s.batt_level}%)`);
+  if(s.wifi_up&&s.rssi<-75)warn.push(`Weak Wi-Fi signal (${s.rssi} dBm)`);
+  if(!s.public_ip)warn.push('Public IP unknown: is there internet on this Wi-Fi?');
+  const lvl=iss.length?'bad':warn.length?'warn':'ok';
+  const up=(ST.listeners||[]).filter(l=>l.running).length, users=CFG?CFG.users.filter(u=>u.enabled).length:0;
+  const title=lvl==='ok'?'Everything is OK':lvl==='warn'?'Running, with warnings':'Needs attention';
+  const body=lvl==='ok'?`Proxy online at <b style="display:inline">${esc(s.public_ip)}</b> · ${up} listener${up==1?'':'s'} · ${users} user${users==1?'':'s'}`:'<ul>'+iss.concat(warn).map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  $('#health').className='health '+lvl;
+  $('#health').innerHTML=`<span class="ic">${lvl==='ok'?'✅':lvl==='warn'?'⚠️':'⛔'}</span><div><b>${title}</b>${body}<div class="upd">Updated ${new Date().toLocaleTimeString()}</div></div>`;
+}
+
+// ---------- speed test ----------
+let LASTSP=null, spTimer=null;
+async function loadSpeed(){
+  let d; try{d=await api('/api/speedtest')}catch(e){return}
+  LASTSP=(d.history||[]).find(h=>!h.error)||null;
+  const c=d.current||{}, running=d.running;
+  $('#sp-start').disabled=running;$('#sp-start').textContent=running?'Testing…':'Start speed test';
+  $('#sp-bar').style.width=Math.round((running?d.progress:(d.phase==='done'?1:0))*100)+'%';
+  const ph={ping:'Measuring ping…',download:'Testing download…',upload:'Testing upload…',done:'Done',error:'Failed'}[d.phase]||'Ready';
+  $('#sp-phase').textContent=ph+(d.phase==='error'&&c.error?': '+c.error:'');
+  $('#sp-phase').style.color=d.phase==='error'?'var(--bad)':'';
+  const big=running&&(d.phase==='download'||d.phase==='upload')?d.live_mbps:(d.phase==='done'?c.down_mbps:null);
+  $('#sp-big').textContent=big==null?'–':Math.round(big);
+  $('#sp-ping').textContent=c.ping_ms?Math.round(c.ping_ms):'–';$('#sp-jit').textContent=c.jitter_ms?('jitter '+c.jitter_ms+' ms'):'ms';
+  $('#sp-down').textContent=c.down_mbps?Math.round(c.down_mbps):(running&&d.phase==='download'?'…':'–');
+  $('#sp-up').textContent=c.up_mbps?Math.round(c.up_mbps):(running&&d.phase==='upload'?'…':'–');
+  $('#sp-info').innerHTML=c.time&&!running&&d.phase?[c.engine&&esc(c.engine),c.server&&esc(c.server),c.ssid&&('Wi-Fi '+esc(c.ssid)),c.data_mb&&(c.data_mb+' MB used'),c.result_url&&`<a href="${esc(c.result_url)}" target="_blank" rel="noopener">result</a>`].filter(Boolean).join(' · '):'';
+  if(!loadSpeed._e){loadSpeed._e=1;(d.engine==='ookla'?$('#e-ok'):$('#e-cf')).checked=true;$('#e-acc').checked=d.engine==='ookla';$('#e-okbox').classList.toggle('hide',d.engine!=='ookla')}
+  $('#e-cur').textContent='In use: '+(d.engine==='ookla'?'Speedtest.net':'Cloudflare');
+  $('#sp-hist').innerHTML=(d.history||[]).map(h=>h.error?`<tr><td>${new Date(h.time*1000).toLocaleString()}</td><td colspan="4" class="mut">Failed: ${esc(h.error)}</td></tr>`:
+    `<tr><td>${new Date(h.time*1000).toLocaleString()}</td><td><b>${Math.round(h.down_mbps)}</b> Mbps</td><td><b>${Math.round(h.up_mbps)}</b> Mbps</td><td>${Math.round(h.ping_ms)} ms</td><td class="small">${esc(h.ssid||'-')}<div class="mut">${esc(h.engine||'')} ${esc(h.public_ip||'')}</div></td></tr>`).join('')||'<tr><td colspan="5" class="mut">No tests yet</td></tr>';
+  clearTimeout(spTimer); if(running)spTimer=setTimeout(loadSpeed,500);
+}
+document.querySelectorAll('input[name=eng]').forEach(r=>r.onchange=()=>$('#e-okbox').classList.toggle('hide',!$('#e-ok').checked));
+async function saveEngine(){$('#e-err').textContent='';const eng=$('#e-ok').checked?'ookla':'cloudflare';
+  if(eng==='ookla'&&!$('#e-acc').checked){$('#e-err').textContent='Tick the box to accept Ookla\'s terms first.';return}
+  const b=$('#e-save');b.disabled=true;b.textContent=eng==='ookla'?'Installing…':'Saving…';
+  try{await api('/api/speedtest/engine',{method:'POST',body:{engine:eng,accept:$('#e-acc').checked}});toast('Saved');loadSpeed()}catch(x){$('#e-err').textContent=x.message}
+  b.disabled=false;b.textContent='Save'}
+async function startSpeed(force){
+  try{await api('/api/speedtest',{method:'POST',body:{allow_mobile:!!force}});loadSpeed()}
+  catch(x){if(/mobile data/.test(x.message)){if(confirm(x.message+'\n\nRun it anyway over mobile data?'))startSpeed(true)}else toast(x.message)}
+}
+
+// ---------- maintenance ----------
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+(function(){const h=[...Array(24).keys()].map(i=>`<option value="${i}">${String(i).padStart(2,'0')}:00</option>`).join('');
+  $('#m-chour').innerHTML=h;$('#m-rhour').innerHTML=h;$('#m-rday').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')})();
+const MF={climit:'charge_limit',eco:'eco_cpu',anim:'lean_animations',scr:'lean_screen',kill:'kill_background',cstop:'charge_stop',cstart:'charge_start',heat:'heat_pause',hat:'heat_pause_at',hres:'heat_resume',clean:'daily_cleanup',chour:'cleanup_hour',
+  wd:'wifi_watchdog',wdreboot:'reboot_on_wifi_fail',reboot:'weekly_reboot',rday:'reboot_day',rhour:'reboot_hour',ota:'block_ota',data:'disable_mobile_data',bt:'disable_bluetooth',nfc:'disable_nfc',loc:'disable_location'};
+async function loadMaint(fill=true){
+  let d;try{d=await api('/api/maintenance')}catch(e){return}
+  const c=d.config,st=d.status;
+  if(fill)for(const[id,k]of Object.entries(MF)){const el=$('#m-'+id);if(el.type==='checkbox')el.checked=!!c[k];else el.value=c[k]}
+  const dt=t=>t?new Date(t*1000).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+  const ch=!st.charge_supported?'not supported on this phone':st.heat_paused?'<span class="pill warn">paused, battery too warm</span>':(st.charge_stop_now>=100?'no limit':`charges ${st.charge_start_now}% → ${st.charge_stop_now}%`);
+  $('#m-status').innerHTML=`<h3>Status</h3><div class="kv">
+    <div>Charging</div><div>${ch}</div>
+    <div>Connection</div><div>${st.net_ok?'<span class="pill ok">OK</span>':'<span class="pill bad">down since '+dt(st.net_fail_since)+'</span>'}${st.wifi_reconnects?` · ${st.wifi_reconnects} auto-reconnects`:''}</div>
+    <div>Last cleanup</div><div>${st.last_cleanup?dt(st.last_cleanup):'not yet (since panel start)'}</div>
+    <div>Next cleanup</div><div>${st.next_cleanup?dt(st.next_cleanup):'off'}</div>
+    <div>Next reboot</div><div>${st.next_reboot?dt(st.next_reboot):'off'}</div>
+    <div>Time zone</div><div>${esc(st.timezone)}</div></div>`;
+  $('#m-lastclean').textContent=st.last_cleanup_msg||'Clears caches and logs right away.';
+}
+async function saveMaint(){$('#m-err').textContent='';const b={};
+  for(const[id,k]of Object.entries(MF)){const el=$('#m-'+id);b[k]=el.type==='checkbox'?el.checked:+el.value}
+  try{await api('/api/maintenance',{method:'POST',body:b});toast('Saved');setTimeout(()=>loadMaint(false),800)}catch(x){$('#m-err').textContent=x.message}}
+async function cleanNow(){const bt=$('#m-cleannow');bt.disabled=true;bt.textContent='Cleaning…';
+  try{const r=await api('/api/maintenance/cleanup',{method:'POST'});toast('Cleanup done');$('#m-lastclean').textContent=r.message;loadMaint(false)}catch(x){toast(x.message)}
+  bt.disabled=false;bt.textContent='Run now'}
+
+// ---------- update ----------
+async function loadUpdate(check){const b=$('#upd-check');if(check){b.disabled=true;b.textContent='Checking…'}$('#upd-err').textContent='';
+  let u;try{u=await api('/api/update'+(check?'?check=1':''))}catch(x){$('#upd-err').textContent=x.message;b.disabled=false;b.textContent='Check for updates';return}
+  b.disabled=false;b.textContent='Check for updates';
+  $('#upd-info').innerHTML=`<div>Installed</div><div>${esc(u.current)}</div><div>Newest</div><div>${u.latest?esc(u.latest)+(u.newer?' <span class="pill ok">new</span>':' (up to date)'):'<span class="mut">not checked yet</span>'}</div>`+(u.checked?`<div>Checked</div><div>${ago(u.checked)}</div>`:'');
+  if(u.error)$('#upd-err').textContent='Check failed: '+u.error;
+  $('#upd-go').classList.toggle('hide',!(u.newer&&u.self_apply));
+  const apk=$('#upd-apk');apk.classList.toggle('hide',!(u.newer&&!u.self_apply&&u.apk_url));if(u.apk_url)apk.href=u.apk_url;
+  $('#upd-notes').textContent=u.newer?(u.notes||''):''}
+async function doUpdate(){if(!confirm('Install the update now? The panel and proxies restart (about 5 seconds).'))return;
+  const b=$('#upd-go');b.disabled=true;b.textContent='Updating…';
+  try{await api('/api/update',{method:'POST'});toast('Updating… the page reloads in a moment');setTimeout(()=>location.reload(),9000)}
+  catch(x){$('#upd-err').textContent=x.message;b.disabled=false;b.textContent='Install update'}}
+
+// ---------- frida ----------
+let FR=null;
+async function loadFrida(){
+  try{FR=await api('/api/frida')}catch(e){return}
+  const st=FR.status,c=FR.config,dt=t=>new Date(t*1000).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});
+  $('#f-status').innerHTML=`<div>Status</div><div>${st.running?'<span class="pill ok">running</span> · since '+dt(st.started_at)+(st.stop_at?' · stops '+dt(st.stop_at):''):'<span class="pill">stopped</span>'}</div>
+    <div>Version</div><div>${st.installed?esc(st.version):'<span style="color:var(--warn)">not installed</span>'}</div>
+    <div>Port</div><div class="mono">${c.port}</div>`+(st.error?`<div>Last error</div><div style="color:var(--bad)">${esc(st.error)}</div>`:'')+
+    (st.others&&st.others.length?`<div>Note</div><div style="color:var(--warn)">${st.others.length} frida-server process(es) running outside the panel (pid ${st.others.join(', ')}), possibly without TLS/token.</div>`:'');
+  $('#f-start').disabled=st.running||!st.installed;$('#f-stop').disabled=!st.running;$('#f-others').classList.toggle('hide',!(st.others&&st.others.length));
+  $('#f-port').value=c.port;$('#f-auto').value=c.auto_stop_hours;$('#f-boot').checked=c.start_on_boot;$('#f-newtok').checked=false;
+  const ip=FR.public_ip||'PUBLIC-IP',base=`-H ${ip}:${c.port} --certificate pixel-frida.crt --token ${c.token}`,lan=`-H ${FR.local_ip||'LAN-IP'}:${c.port} --certificate pixel-frida.crt --token ${c.token}`;
+  const cmds=[['List apps',`frida-ps ${base} -ai`],['Attach to an app',`frida ${base} -n "App Name"`],['Spawn an app with a script',`frida ${base} -f com.example.app -l script.js`],['On the same Wi-Fi (LAN)',`frida-ps ${lan} -ai`]];
+  $('#f-cmds').innerHTML=cmds.map(([t,c])=>`<div class="small mut" style="margin-top:8px">${t}</div><div class="url"><code>${esc(c)}</code><button class="btn sm" data-v="${esc(c)}" onclick="copy(this)">Copy</button></div>`).join('');
+}
+async function fridaOp(op){$('#f-err').textContent='';
+  if(op==='start'&&!confirm('Start frida-server? It gives full control over the phone to anyone with the token and certificate.'))return;
+  try{const r=await api('/api/frida/'+op,{method:'POST'});toast(op==='stop_others'?`Stopped ${r.stopped}`:'Done')}catch(x){$('#f-err').textContent=x.message}
+  setTimeout(loadFrida,1200)}
+async function fridaSave(){$('#f-err').textContent='';
+  try{await api('/api/frida/config',{method:'POST',body:{port:+$('#f-port').value,auto_stop_hours:+$('#f-auto').value,start_on_boot:$('#f-boot').checked,new_token:$('#f-newtok').checked}});toast('Saved (applies on next start)');loadFrida()}
+  catch(x){$('#f-err').textContent=x.message}}
+async function fridaInstall(){const b=$('#f-inst');b.disabled=true;b.textContent='Installing…';$('#f-err').textContent='';
+  try{await api('/api/frida/install',{method:'POST',body:{version:$('#f-ver').value}});toast('Installed');loadFrida()}catch(x){$('#f-err').textContent=x.message}
+  b.disabled=false;b.textContent='Download & install'}
+
+// ---------- apps / resources ----------
+async function loadApps(){let a;try{a=await api('/api/apps')}catch(e){return}
+  $('#m-apps').innerHTML=a.length?a.map(x=>`<div class="mrow"><div><b style="color:var(--tx)">${esc(x.label)}</b><div class="d mono">${esc(x.pkg)}</div></div><label class="sw"><input type="checkbox" ${x.disabled?'':'checked'} onchange="setApp('${esc(x.pkg)}',!this.checked,this)"><span></span></label></div>`).join('')
+    +'<p class="small mut">Switch on = app enabled, off = disabled.</p>':'No known unneeded apps installed.'}
+async function setApp(pkg,disable,el){el.disabled=true;try{await api('/api/apps',{method:'POST',body:{pkg,disable}});toast(disable?'Disabled':'Enabled')}catch(x){toast(x.message);el.checked=disable}el.disabled=false}
+async function loadRes(){const b=$('#m-resbtn');b.disabled=true;b.textContent='Measuring…';
+  try{const r=await api('/api/resources');
+    $('#m-res').innerHTML=`<div class="kv" style="color:var(--tx)"><div>This panel</div><div>${r.panel_rss_mb} MB RAM · ${r.panel_cpu_pct}% CPU</div>
+      <div>Phone RAM</div><div>${((r.mem_total_mb-r.mem_avail_mb)/1024).toFixed(1)} of ${(r.mem_total_mb/1024).toFixed(1)} GB used</div>
+      <div>CPU limits</div><div>${r.cpu_caps.map(esc).join('<br>')}</div></div>
+      <div style="margin-top:10px"><b style="color:var(--tx)">Biggest memory users</b></div>`+r.top.map(p=>`<div class="ev" style="padding:4px 0"><span style="min-width:60px">${p.mb} MB</span><span class="mono">${esc(p.name)}</span></div>`).join('')}
+  catch(x){$('#m-res').textContent=x.message}
+  b.disabled=false;b.textContent='Refresh'}
+
+function lstate(id){return (ST&&ST.listeners||[]).find(l=>l.id===id)}
+function renderListeners(){
+  if(!CFG)return;
+  $('#ltb').innerHTML=CFG.listeners.map(l=>{const s=lstate(l.id);
+    const st=!l.enabled?'<span class="pill">disabled</span>':s&&s.running?`<span class="pill ok">running</span> <span class="small mut">${s.active} active</span>`:s&&s.error?`<span class="pill bad" title="${esc(s.error)}">error</span><div class="small mut">${esc(s.error)}</div>`:'<span class="pill warn">starting</span>';
+    const ck=ST&&ST.checks&&ST.checks[l.id];
+    const ckh=!ck?'':ck.skipped?'<div class="small mut">self-check skipped: no internet</div>':ck.ok?`<div class="small mut">✓ self-check ${ago(ck.at)}</div>`:`<div class="small" style="color:var(--bad)">✗ self-check failed: ${esc(ck.err||'')}</div>`;
+    const acc=(l.users.length?l.users.map(id=>(CFG.users.find(u=>u.id===id)||{}).username).filter(Boolean).join(', '):'all users')+(l.allow_ips.length?`<div class="small mut">IPs: ${esc(l.allow_ips.join(', '))}</div>`:'');
+    return `<tr><td>${esc(l.name)}</td><td>${l.type==='http'?'HTTP':'SOCKS5'}</td><td class="mono">${l.port}</td><td>${st}${l.enabled?ckh:''}</td><td class="small">${acc}</td>
+    <td style="white-space:nowrap"><button class="btn sm" onclick="editListener('${l.id}')">Edit</button> <button class="btn sm dan" onclick="delListener('${l.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">No listeners</td></tr>';
+}
+function editListener(id){
+  editL=CFG.listeners.find(l=>l.id===id)||{id:'',name:'',type:'http',port:'',enabled:true,users:[],allow_ips:[]};
+  $('#dl-title').textContent=id?'Edit listener':'New listener';
+  $('#l-name').value=editL.name;$('#l-type').value=editL.type;$('#l-port').value=editL.port;$('#l-en').checked=editL.enabled;
+  $('#l-ips').value=editL.allow_ips.join('\n');$('#l-err').textContent='';
+  $('#l-users').innerHTML=`<label class="chk"><input type="checkbox" id="l-all" ${editL.users.length?'':'checked'} onchange="document.querySelectorAll('.l-u').forEach(c=>c.disabled=this.checked)">All users</label>`+
+    CFG.users.map(u=>`<label class="chk"><input type="checkbox" class="l-u" value="${u.id}" ${editL.users.includes(u.id)?'checked':''} ${editL.users.length?'':'disabled'}>${esc(u.username)}</label>`).join('');
+  $('#dl').showModal();
+}
+$('#dlf').onsubmit=async e=>{
+  if(e.submitter&&e.submitter.value==='cancel')return;
+  e.preventDefault();
+  const body=Object.assign({},editL,{name:$('#l-name').value,type:$('#l-type').value,port:+$('#l-port').value,enabled:$('#l-en').checked,
+    users:$('#l-all').checked?[]:[...document.querySelectorAll('.l-u:checked')].map(c=>c.value),
+    allow_ips:$('#l-ips').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean)});
+  if(body.port>=32768&&body.port<=60999&&!confirm('Port '+body.port+' is in Android\'s ephemeral range (32768-60999) and can occasionally collide. Use it anyway?'))return;
+  try{await api('/api/listeners',{method:'POST',body});$('#dl').close();toast('Saved');await loadCfg();refresh()}
+  catch(x){$('#l-err').textContent=x.message;if(x.message.startsWith('saved')){await loadCfg()}}
+};
+async function delListener(id){const l=CFG.listeners.find(x=>x.id===id);if(!confirm(`Delete listener "${l.name}" (port ${l.port})?`))return;
+  await api('/api/listeners/'+id,{method:'DELETE'});toast('Deleted');await loadCfg()}
+
+function proxyURLs(u){
+  const ip=(ST&&ST.sample.public_ip)||'PUBLIC-IP',cred=encodeURIComponent(u.username)+':'+encodeURIComponent(u.password)+'@';
+  return CFG.listeners.filter(l=>l.enabled&&(!l.users.length||l.users.includes(u.id))).map(l=>`${l.type==='http'?'http':'socks5h'}://${cred}${ip}:${l.port}`);
+}
+function renderUsers(){
+  if(!CFG)return;
+  const st={};(ST&&ST.users||[]).forEach(s=>st[s.username]=s);
+  $('#ulist').innerHTML=CFG.users.map(u=>{const s=st[u.username]||{};
+    return `<div class="card" style="margin-bottom:10px">
+    <div class="row"><b style="font-size:16px">${esc(u.username)}</b>${u.enabled?'<span class="pill ok">enabled</span>':'<span class="pill bad">disabled</span>'}${u.note?`<span class="small mut">${esc(u.note)}</span>`:''}
+    <span style="flex:1"></span><button class="btn sm" onclick="editUser('${u.id}')">Edit</button><button class="btn sm dan" onclick="delUser('${u.id}')">Delete</button></div>
+    <div class="small mut" style="margin:6px 0">${s.active||0} active · ${s.total||0} connections · ↓ ${bytes(s.bytes_down)} ↑ ${bytes(s.bytes_up)} · last seen ${ago(s.last_seen)}${s.last_ip?' from '+esc(s.last_ip):''}</div>
+    ${userLimits(u,s)}
+    ${proxyURLs(u).map(x=>`<div class="url"><code>${esc(x)}</code><button class="btn sm" onclick="copy(this)" data-v="${esc(x)}">Copy</button></div>`).join('')||'<span class="small mut">No listener allows this user</span>'}
+    </div>`}).join('')||'<div class="card mut">No users</div>';
+}
+function gb(n){return (n||0)>=1e9?((n/1e9).toFixed(n<1e10?2:1)+' GB'):Math.round((n||0)/1e6)+' MB'}
+function userLimits(u,s){
+  const now=Date.now()/1000,parts=[];let bar='';
+  const used=s.month_bytes||0;
+  if(u.quota_gb>0){const pct=Math.min(100,100*used/(u.quota_gb*1e9));
+    bar=`<div class="row" style="justify-content:space-between;margin:2px 0 4px"><span class="small mut">This month</span><span class="small"><b>${gb(used)}</b> of ${u.quota_gb} GB</span></div>
+    <div class="bar" style="margin:0 0 8px;max-width:none"><i style="width:${pct}%;${pct>=100?'background:var(--bad)':pct>=90?'background:var(--warn)':''}"></i></div>`}
+  else if(used)parts.push('this month '+gb(used));
+  if(u.max_mbps>0)parts.push('max '+u.max_mbps+' Mbit/s');
+  if(u.max_conns>0)parts.push('max '+u.max_conns+' connections');
+  let pill='';
+  if(u.expires>0){const d=new Date(u.expires*1000).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+    if(now>=u.expires)pill='<span class="pill bad">expired '+d+'</span>';else{parts.push('expires '+d);if(u.expires-now<3*86400)pill='<span class="pill warn">expires soon</span>'}}
+  if(u.quota_gb>0&&used>=u.quota_gb*1e9)pill+=' <span class="pill bad">data limit reached</span>';
+  const reset=used?` <button class="btn sm" onclick="resetUsage('${u.id}')">Reset this month</button>`:'';
+  if(!bar&&!parts.length&&!pill)return '';
+  return `${bar}<div class="small mut" style="margin:0 0 8px">${pill} ${parts.join(' · ')}${reset}</div>`}
+async function resetUsage(id){const u=CFG.users.find(x=>x.id===id);if(!confirm(`Reset this month's data counter for "${u.username}" to 0?`))return;
+  try{await api('/api/users/'+id+'/reset-usage',{method:'POST'});toast('Counter reset');refresh()}catch(x){toast(x.message)}}
+function copy(b){const v=b.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copied'),()=>{prompt('Copy:',v)})}
+function editUser(id){
+  editU=CFG.users.find(u=>u.id===id)||{id:'',username:'',password:'',enabled:true,note:''};
+  $('#du-title').textContent=id?'Edit user':'New user';
+  $('#u-name').value=editU.username;$('#u-pw').value=editU.password||rndPw();$('#u-note').value=editU.note;$('#u-en').checked=editU.enabled;$('#u-err').textContent='';
+  $('#u-quota').value=editU.quota_gb||'';$('#u-mbps').value=editU.max_mbps||'';$('#u-conns').value=editU.max_conns||'';
+  $('#u-exp').value=editU.expires?new Date(editU.expires*1000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10):'';
+  $('#du').showModal();
+}
+$('#duf').onsubmit=async e=>{
+  if(e.submitter&&e.submitter.value==='cancel')return;
+  e.preventDefault();
+  const body=Object.assign({},editU,{username:$('#u-name').value,password:$('#u-pw').value,note:$('#u-note').value,enabled:$('#u-en').checked,
+    quota_gb:+$('#u-quota').value||0,max_mbps:+$('#u-mbps').value||0,max_conns:Math.round(+$('#u-conns').value||0),
+    expires:$('#u-exp').value?Math.floor(new Date($('#u-exp').value+'T23:59:59').getTime()/1000):0});
+  try{await api('/api/users',{method:'POST',body});$('#du').close();toast('Saved');await loadCfg()}catch(x){$('#u-err').textContent=x.message}
+};
+async function delUser(id){const u=CFG.users.find(x=>x.id===id);if(!confirm(`Delete user "${u.username}"?`))return;
+  await api('/api/users/'+id,{method:'DELETE'});toast('Deleted');await loadCfg()}
+
+function fillAuto(){const a=CFG.automation||{};
+  const hrs=[...Array(24).keys()].map(h=>`<option value="${h}">${String(h).padStart(2,'0')}:00</option>`).join(''),days=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+  ['#au-rephour','#au-sphour'].forEach(x=>$(x).innerHTML=hrs);['#au-repday','#au-spday'].forEach(x=>$(x).innerHTML=days);
+  $('#au-rep').value=a.report||'off';$('#au-repday').value=a.report_day??1;$('#au-rephour').value=a.report_hour??9;
+  $('#au-sc').checked=!!a.self_check;$('#au-scmin').value=a.self_check_min||5;
+  $('#au-sp').checked=!!a.speed_auto;$('#au-spev').value=a.speed_every||'daily';$('#au-spday').value=a.speed_day??1;$('#au-sphour').value=a.speed_hour??3;
+  $('#au-sppct').value=a.speed_drop_pct??50;$('#au-spmin').value=a.speed_min_mbps||0;$('#au-bat').checked=!!a.battery_saver;autoVis()}
+function autoVis(){$('#au-repday-w').classList.toggle('hide',$('#au-rep').value!=='weekly');$('#au-spday-w').classList.toggle('hide',$('#au-spev').value!=='weekly')}
+async function saveAuto(){['#au-err','#au-err2'].forEach(x=>$(x).textContent='');
+  const body={report:$('#au-rep').value,report_day:+$('#au-repday').value,report_hour:+$('#au-rephour').value,
+    self_check:$('#au-sc').checked,self_check_min:+$('#au-scmin').value||5,
+    speed_auto:$('#au-sp').checked,speed_every:$('#au-spev').value,speed_day:+$('#au-spday').value,speed_hour:+$('#au-sphour').value,
+    speed_drop_pct:+$('#au-sppct').value||0,speed_min_mbps:+$('#au-spmin').value||0,battery_saver:$('#au-bat').checked};
+  try{await api('/api/automation',{method:'POST',body});toast('Saved');await loadCfg(false);fillAuto()}catch(x){$('#au-err').textContent=x.message;$('#au-err2').textContent=x.message}}
+async function previewReport(){try{const r=await api('/api/report');$('#au-prev').textContent=r.text;$('#au-prev').classList.remove('hide')}catch(x){toast(x.message)}}
+async function sendReport(){try{await api('/api/report',{method:'POST'});toast('Report sent')}catch(x){toast(x.message)}}
+async function downloadBackup(){$('#bk-err').textContent='';
+  try{const f=await api('/api/backup',{method:'POST',body:{password:$('#bk-pw').value}});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(f,null,1)],{type:'application/json'}));
+    a.download='piratetunnel-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+    toast(f.encrypted?'Encrypted backup downloaded':'Backup downloaded (not encrypted)')}catch(x){$('#bk-err').textContent=x.message}}
+async function restoreBackup(){$('#bk-err').textContent='';const fl=$('#rs-file').files[0];if(!fl){$('#bk-err').textContent='Choose a backup file first';return}
+  let file;try{file=JSON.parse(await fl.text())}catch(e){$('#bk-err').textContent='This is not a valid backup file';return}
+  if(!confirm('Replace ALL current settings with this backup? Proxies restart and the admin login becomes the one from the backup.'))return;
+  try{const r=await api('/api/restore',{method:'POST',body:{file,password:$('#rs-pw').value}});
+    toast(`Restored: ${r.users} users, ${r.listeners} listeners`);$('#rs-file').value='';$('#rs-pw').value='';
+    if(r.panel_port!==CFG.settings.panel_port&&location.port&&+location.port===CFG.settings.panel_port){setTimeout(()=>location.href=location.protocol+'//'+location.hostname+':'+r.panel_port+'/',2000)}else{await loadCfg()}}
+  catch(x){$('#bk-err').textContent=x.message}}
+function fillForms(){fillAuto();
+  const a=CFG.alerts;$('#a-url').value=a.ntfy_url;$('#a-topic').value=a.topic;$('#a-bt').value=a.battery_temp_max;$('#a-ct').value=a.cpu_temp_max;$('#a-bm').value=a.battery_min;
+  $('#a-unplug').checked=a.on_unplug;$('#a-wifi').checked=a.on_wifi_lost;$('#a-ip').checked=a.on_ip_change;$('#a-perr').checked=a.on_proxy_error;$('#t-cmd').checked=!!a.telegram_commands;renderTG();
+  const s=CFG.settings;$('#s-port').value=s.panel_port;$('#s-awake').checked=s.keep_awake;$('#s-dns').value=(s.extra_dns||[]).join(', ');
+  $('#ad-user').value=CFG.admin_user;
+}
+async function saveAlerts(){$('#a-err').textContent='';
+  try{await api('/api/alerts',{method:'POST',body:{ntfy_url:$('#a-url').value.trim(),topic:$('#a-topic').value.trim(),battery_temp_max:+$('#a-bt').value,cpu_temp_max:+$('#a-ct').value,battery_min:+$('#a-bm').value,
+    on_unplug:$('#a-unplug').checked,on_wifi_lost:$('#a-wifi').checked,on_ip_change:$('#a-ip').checked,on_proxy_error:$('#a-perr').checked,telegram_token:CFG.alerts.telegram_token||'',telegram_chat:CFG.alerts.telegram_chat||'',telegram_commands:$('#t-cmd').checked}});toast('Saved');loadCfg()}catch(x){$('#a-err').textContent=x.message}}
+let TGU=[];
+async function loadTGUsers(){let d;try{d=await api('/api/telegram/users')}catch(e){return}
+  TGU=d.users||[];
+  $('#tg-users').innerHTML=TGU.map((u,i)=>`<div class="url"><span style="flex:1"><b>${esc(u.name||'(no name)')}</b> <span class="mono mut">${esc(u.id)}</span></span><button class="btn sm dan" onclick="tgRemoveUser(${i})">Remove</button></div>`).join('')||'<div class="small" style="color:var(--warn)">No allowed users: nobody can use the bot and nobody gets alerts.</div>';
+  const p=d.pending||[];
+  $('#tg-pending').innerHTML=p.length?'<b>Tried to use the bot</b><div class="small mut" style="margin:2px 0 6px">Not allowed yet. Tap Allow to give access.</div>'+p.map(x=>`<div class="url"><span style="flex:1"><b>${esc(x.name||'?')}</b> <span class="mono mut">${esc(x.id)}</span><div class="small mut">"${esc((x.text||'').slice(0,40))}" · ${ago(x.time)}</div></span><button class="btn sm pri" onclick="tgAllow('${esc(x.id)}','${esc((x.name||'').replace(/'/g,''))}')">Allow</button></div>`).join(''):''}
+async function tgSaveUsers(list){try{await api('/api/telegram/users',{method:'POST',body:{users:list}});toast('Saved');loadTGUsers()}catch(x){$('#t-err').textContent=x.message}}
+function tgAddUser(){const id=$('#tg-nid').value.trim(),name=$('#tg-nname').value.trim();if(!/^\d+$/.test(id)){$('#t-err').textContent='User ID must be a number';return}
+  $('#t-err').textContent='';$('#tg-nid').value='';$('#tg-nname').value='';tgSaveUsers(TGU.concat([{id,name}]))}
+function tgAllow(id,name){tgSaveUsers(TGU.concat([{id,name}]))}
+function tgRemoveUser(i){const u=TGU[i];if(!confirm(`Remove ${u.name||u.id}? They can no longer use the bot.`))return;tgSaveUsers(TGU.filter((_,j)=>j!==i))}
+function renderTG(){const a=CFG.alerts,on=!!(a.telegram_token&&a.telegram_chat);if(on)loadTGUsers();
+  $('#tg-connected').classList.toggle('hide',!on);$('#tg-setup').classList.toggle('hide',on);
+  if(on)api('/api/telegram/connect').then(st=>{$('#tg-botname').textContent=st.bot?'@'+st.bot:'your bot'}).catch(()=>{})}
+let tgTimer=null;
+async function tgConnect(){$('#t-err').textContent='';const b=$('#tg-conn');b.disabled=true;b.textContent='Checking…';
+  try{const st=await api('/api/telegram/connect',{method:'POST',body:{token:$('#t-token').value.trim()}});
+    $('#tg-link').href=st.link;$('#tg-link').textContent='Open @'+st.bot+' in Telegram';$('#tg-step3').classList.remove('hide');$('#tg-wait').textContent='Waiting for you to press Start…';
+    clearInterval(tgTimer);tgTimer=setInterval(tgPoll,2000)}
+  catch(x){$('#t-err').textContent=x.message}
+  b.disabled=false;b.textContent='Connect'}
+async function tgPoll(){let st;try{st=await api('/api/telegram/connect')}catch(e){return}
+  if(st.done){clearInterval(tgTimer);$('#tg-step3').classList.add('hide');$('#t-token').value='';toast('Telegram connected');await loadCfg(false);$('#t-cmd').checked=true;renderTG()}
+  else if(st.error){clearInterval(tgTimer);$('#tg-wait').textContent=st.error}}
+async function tgDisconnect(){if(!confirm('Disconnect Telegram? You will no longer get alerts there.'))return;
+  await api('/api/telegram/disconnect',{method:'POST'});toast('Disconnected');await loadCfg(false);renderTG()}
+async function tgTest(){$('#t-err').textContent='';try{await api('/api/telegram/test',{method:'POST'});toast('Sent, check Telegram')}catch(x){$('#t-err').textContent=x.message}}
+async function testAlert(){$('#a-err').textContent='';try{await api('/api/alerts/test',{method:'POST'});toast('Test sent')}catch(x){$('#a-err').textContent=x.message}}
+async function saveSettings(){$('#s-err').textContent='';
+  const port=+$('#s-port').value;
+  if(port!==CFG.settings.panel_port&&!confirm(`Move the panel to port ${port}? Update the router port forward first, or you will lose access from outside.`))return;
+  try{await api('/api/settings',{method:'POST',body:{panel_port:port,keep_awake:$('#s-awake').checked,extra_dns:$('#s-dns').value.split(',').map(s=>s.trim()).filter(Boolean)}});
+    if(port!==CFG.settings.panel_port){toast('Moving panel…');setTimeout(()=>location.href=location.protocol+'//'+location.hostname+':'+port+'/',1500)}else{toast('Saved');loadCfg()}}
+  catch(x){$('#s-err').textContent=x.message}}
+async function saveAdmin(){$('#ad-err').textContent='';
+  try{await api('/api/admin',{method:'POST',body:{current:$('#ad-cur').value,username:$('#ad-user').value,new_password:$('#ad-new').value}});$('#ad-cur').value='';$('#ad-new').value='';toast('Login updated');loadCfg()}
+  catch(x){$('#ad-err').textContent=x.message}}
+async function act(a,q){if(q&&!confirm(q))return;try{await api('/api/action',{method:'POST',body:{action:a}});toast('Done');setTimeout(refresh,1500)}catch(x){toast(x.message)}}
+
+api('/api/me').then(r=>{if(r.logged_in){showApp().catch(e=>{console.error(e);toast('Error: '+e.message)})}else showLogin()}).catch(showLogin);
+</script>
+</body>
+</html>
